@@ -1,0 +1,276 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Private user account profile, playback preferences, and membership state.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "displayName": { "type": "string" },
+        "handle": { "type": "string" },
+        "bio": { "type": "string" },
+        "email": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "themeMode": { "type": "string", "enum": ["SYSTEM", "LIGHT", "DARK"] },
+        "autoplayNext": { "type": "boolean" },
+        "defaultQuality": { "type": "string", "enum": ["AUTO", "360P", "480P", "720P", "1080P"] },
+        "premiumStatus": { "type": "string", "enum": ["FREE", "ACTIVE_MONTHLY", "ACTIVE_ANNUAL", "CANCELLED"] },
+        "premiumExpiryEpochMs": { "type": "integer" },
+        "youtubeChannelConnected": { "type": "boolean" },
+        "youtubeChannelTitle": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Must be written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Must be written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "displayName", "handle", "themeMode", "autoplayNext", "defaultQuality", "premiumStatus", "youtubeChannelConnected", "createdAt", "updatedAt"]
+    },
+    "Creator": {
+      "title": "Creator Channel",
+      "description": "Public creator channel profile with no private PII.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string" },
+        "name": { "type": "string" },
+        "handle": { "type": "string" },
+        "description": { "type": "string" },
+        "avatarUrl": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["PUBLIC"] },
+        "verified": { "type": "boolean" },
+        "subscriberCount": { "type": "integer" },
+        "videoCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "name", "handle", "visibility", "verified", "subscriberCount", "videoCount", "createdAt", "updatedAt"]
+    },
+    "PlatformVideo": {
+      "title": "Platform Video",
+      "description": "Kinetiq platform-hosted video or short metadata with HLS/DASH/MP4 stream URL.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string" },
+        "creatorId": { "type": "string" },
+        "creatorName": { "type": "string" },
+        "creatorAvatarUrl": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string" },
+        "tags": { "type": "array" },
+        "streamUrl": { "type": "string" },
+        "downloadableUrl": { "type": "string" },
+        "thumbnailUrl": { "type": "string" },
+        "durationSeconds": { "type": "integer" },
+        "shortForm": { "type": "boolean" },
+        "downloadAllowed": { "type": "boolean" },
+        "visibility": { "type": "string", "enum": ["PUBLIC", "UNLISTED", "PRIVATE"] },
+        "viewsCount": { "type": "integer" },
+        "likesCount": { "type": "integer" },
+        "dislikesCount": { "type": "integer" },
+        "commentsCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "creatorId", "creatorName", "title", "description", "category", "streamUrl", "durationSeconds", "shortForm", "downloadAllowed", "visibility", "viewsCount", "likesCount", "dislikesCount", "commentsCount", "createdAt", "updatedAt"]
+    },
+    "Comment": {
+      "title": "Video Comment",
+      "description": "Comment or reply attached to a platform video.",
+      "type": "object",
+      "properties": {
+        "videoId": { "type": "string" },
+        "authorUid": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorAvatarUrl": { "type": "string" },
+        "parentCommentId": { "type": "string" },
+        "body": { "type": "string" },
+        "likesCount": { "type": "integer" },
+        "moderationStatus": { "type": "string", "enum": ["VISIBLE", "HIDDEN", "FLAGGED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["videoId", "authorUid", "authorName", "body", "likesCount", "moderationStatus", "createdAt", "updatedAt"]
+    },
+    "Subscription": {
+      "title": "Channel Subscription",
+      "description": "Per-user subscribed creator or YouTube channel reference.",
+      "type": "object",
+      "properties": {
+        "channelId": { "type": "string" },
+        "source": { "type": "string", "enum": ["PLATFORM", "YOUTUBE"] },
+        "name": { "type": "string" },
+        "handle": { "type": "string" },
+        "avatarUrl": { "type": "string" },
+        "notificationsEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["channelId", "source", "name", "notificationsEnabled", "createdAt"]
+    },
+    "Playlist": {
+      "title": "User Playlist",
+      "description": "User-authored playlist supporting both platform videos and YouTube references.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["PUBLIC", "PRIVATE"] },
+        "itemCount": { "type": "integer" },
+        "coverUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "visibility", "itemCount", "createdAt", "updatedAt"]
+    },
+    "PlaylistEntry": {
+      "title": "Playlist Entry",
+      "description": "Video or YouTube reference inside a user playlist.",
+      "type": "object",
+      "properties": {
+        "videoKey": { "type": "string" },
+        "source": { "type": "string", "enum": ["PLATFORM", "YOUTUBE"] },
+        "title": { "type": "string" },
+        "creatorName": { "type": "string" },
+        "thumbnailUrl": { "type": "string" },
+        "durationSeconds": { "type": "integer" },
+        "streamUrl": { "type": "string" },
+        "externalUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["videoKey", "source", "title", "creatorName", "durationSeconds", "createdAt"]
+    },
+    "WatchHistoryEntry": {
+      "title": "Watch History Entry",
+      "description": "Playback progress and continue-watching position.",
+      "type": "object",
+      "properties": {
+        "videoKey": { "type": "string" },
+        "source": { "type": "string", "enum": ["PLATFORM", "YOUTUBE"] },
+        "title": { "type": "string" },
+        "creatorName": { "type": "string" },
+        "thumbnailUrl": { "type": "string" },
+        "streamUrl": { "type": "string" },
+        "positionMs": { "type": "integer" },
+        "durationMs": { "type": "integer" },
+        "lastWatchedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["videoKey", "source", "title", "creatorName", "positionMs", "durationMs", "lastWatchedAt"]
+    },
+    "SavedVideoEntry": {
+      "title": "Saved or Reacted Video",
+      "description": "Bookmarked, liked, or disliked video reference.",
+      "type": "object",
+      "properties": {
+        "videoKey": { "type": "string" },
+        "source": { "type": "string", "enum": ["PLATFORM", "YOUTUBE"] },
+        "title": { "type": "string" },
+        "creatorName": { "type": "string" },
+        "thumbnailUrl": { "type": "string" },
+        "streamUrl": { "type": "string" },
+        "durationSeconds": { "type": "integer" },
+        "saved": { "type": "boolean" },
+        "reaction": { "type": "string", "enum": ["LIKE", "DISLIKE", "NONE"] },
+        "downloadAllowed": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["videoKey", "source", "title", "creatorName", "saved", "reaction", "downloadAllowed", "updatedAt"]
+    },
+    "SearchHistoryEntry": {
+      "title": "Search History Entry",
+      "description": "Recent search query saved per user.",
+      "type": "object",
+      "properties": {
+        "query": { "type": "string" },
+        "scope": { "type": "string", "enum": ["ALL", "PLATFORM", "YOUTUBE", "CHANNELS", "PLAYLISTS", "SHORTS"] },
+        "searchedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["query", "scope", "searchedAt"]
+    },
+    "AppNotification": {
+      "title": "User Notification",
+      "description": "Upload alerts, comment replies, and announcements.",
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string", "enum": ["UPLOAD", "SUBSCRIPTION", "REPLY", "ANNOUNCEMENT", "ACCOUNT"] },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "targetId": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["kind", "title", "body", "read", "createdAt"]
+    },
+    "DownloadRecord": {
+      "title": "Offline Download Record",
+      "description": "Authorized downloadable platform video record.",
+      "type": "object",
+      "properties": {
+        "videoId": { "type": "string" },
+        "title": { "type": "string" },
+        "creatorName": { "type": "string" },
+        "thumbnailUrl": { "type": "string" },
+        "qualityLabel": { "type": "string" },
+        "localPath": { "type": "string" },
+        "bytesDownloaded": { "type": "integer" },
+        "totalBytes": { "type": "integer" },
+        "status": { "type": "string", "enum": ["QUEUED", "DOWNLOADING", "PAUSED", "COMPLETED", "FAILED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["videoId", "title", "creatorName", "qualityLabel", "bytesDownloaded", "totalBytes", "status", "createdAt", "updatedAt"]
+    },
+    "ContentReport": {
+      "title": "Content Report",
+      "description": "User-submitted moderation report.",
+      "type": "object",
+      "properties": {
+        "targetType": { "type": "string", "enum": ["VIDEO", "COMMENT", "CHANNEL"] },
+        "targetId": { "type": "string" },
+        "reason": { "type": "string" },
+        "details": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetType", "targetId", "reason", "createdAt"]
+    },
+    "BlockedUser": {
+      "title": "Blocked User",
+      "description": "Blocked creator or commenter reference.",
+      "type": "object",
+      "properties": {
+        "targetUid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetUid", "displayName", "createdAt"]
+    },
+    "YouTubeConnection": {
+      "title": "YouTube Account Link",
+      "description": "Metadata for the user's separately connected Google/YouTube account.",
+      "type": "object",
+      "properties": {
+        "connected": { "type": "boolean" },
+        "channelId": { "type": "string" },
+        "channelTitle": { "type": "string" },
+        "channelAvatarUrl": { "type": "string" },
+        "subscriberCount": { "type": "integer" },
+        "scopeGranted": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["connected", "scopeGranted", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "Private user account profile." },
+    "/creators/{creatorId}": { "schema": { "$ref": "#/entities/Creator" }, "description": "Public creator channel directory." },
+    "/videos/{videoId}": { "schema": { "$ref": "#/entities/PlatformVideo" }, "description": "Platform-hosted videos and shorts." },
+    "/videos/{videoId}/comments/{commentId}": { "schema": { "$ref": "#/entities/Comment" }, "description": "Comments and replies on videos." },
+    "/users/{userId}/subscriptions/{channelId}": { "schema": { "$ref": "#/entities/Subscription" }, "description": "User channel subscriptions." },
+    "/users/{userId}/playlists/{playlistId}": { "schema": { "$ref": "#/entities/Playlist" }, "description": "User playlists." },
+    "/users/{userId}/playlists/{playlistId}/entries/{entryId}": { "schema": { "$ref": "#/entities/PlaylistEntry" }, "description": "Entries in user playlist." },
+    "/users/{userId}/watchHistory/{videoKey}": { "schema": { "$ref": "#/entities/WatchHistoryEntry" }, "description": "User watch history and resume positions." },
+    "/users/{userId}/savedVideos/{videoKey}": { "schema": { "$ref": "#/entities/SavedVideoEntry" }, "description": "User saved and liked videos." },
+    "/users/{userId}/searchHistory/{searchId}": { "schema": { "$ref": "#/entities/SearchHistoryEntry" }, "description": "Recent user search queries." },
+    "/users/{userId}/notifications/{notifId}": { "schema": { "$ref": "#/entities/AppNotification" }, "description": "User notifications." },
+    "/users/{userId}/downloads/{downloadId}": { "schema": { "$ref": "#/entities/DownloadRecord" }, "description": "Authorized offline video downloads." },
+    "/users/{userId}/reports/{reportId}": { "schema": { "$ref": "#/entities/ContentReport" }, "description": "Moderation reports filed by the user." },
+    "/users/{userId}/blockedUsers/{targetUid}": { "schema": { "$ref": "#/entities/BlockedUser" }, "description": "Users blocked by this user." },
+    "/users/{userId}/youtubeConnection/{docId}": { "schema": { "$ref": "#/entities/YouTubeConnection" }, "description": "Separated YouTube OAuth connection metadata." }
+  }
+}

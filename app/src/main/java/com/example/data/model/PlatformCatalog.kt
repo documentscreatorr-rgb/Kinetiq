@@ -1,0 +1,183 @@
+package com.example.data.model
+
+/**
+ * Open-license Creative Commons / public test streams for Kinetiq's OWN platform player
+ * (Blender Foundation / Google sample streams). Never labeled or misrepresented as YouTube content.
+ */
+object PlatformCatalog {
+    val openOriginals: List<FeedVideo> = listOf(
+        FeedVideo(
+            id = "kinetiq_orig_blazes",
+            source = VideoSource.PLATFORM,
+            title = "For Bigger Blazes — 4K HDR Mastering Showcase",
+            description = "Open sample showcase demonstrating Media3 adaptive playback, scrubbing, picture-in-picture, and authorized offline downloads inside Kinetiq.",
+            creatorId = "creator_kinetiq_originals",
+            creatorName = "Kinetiq Originals",
+            thumbnailUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerBlazes.jpg",
+            streamUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+            downloadableUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+            durationSeconds = 15,
+            viewsCount = 148200,
+            likesCount = 11400,
+            commentsCount = 4,
+            category = "Tech",
+            publishedLabel = "Open Original",
+            shortForm = true,
+            downloadAllowed = true,
+            tags = listOf("hdr", "cinema", "showcase")
+        ),
+        FeedVideo(
+            id = "kinetiq_orig_escapes",
+            source = VideoSource.PLATFORM,
+            title = "For Bigger Escapes — Horizon Cinematography",
+            description = "Compact vertical-ready reel from Kinetiq Open Originals. Downloadable for offline playback testing.",
+            creatorId = "creator_kinetiq_originals",
+            creatorName = "Kinetiq Originals",
+            thumbnailUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerEscapes.jpg",
+            streamUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+            downloadableUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+            durationSeconds = 15,
+            viewsCount = 92400,
+            likesCount = 8120,
+            commentsCount = 2,
+            category = "Travel",
+            publishedLabel = "Open Original",
+            shortForm = true,
+            downloadAllowed = true,
+            tags = listOf("travel", "reel", "cinematic")
+        ),
+        FeedVideo(
+            id = "kinetiq_orig_fun",
+            source = VideoSource.PLATFORM,
+            title = "For Bigger Fun — Kinetic Motion Study",
+            description = "Fast-cut motion graphics test reel optimized for low-latency Media3 ExoPlayer transitions.",
+            creatorId = "creator_motion_lab",
+            creatorName = "Motion Lab",
+            thumbnailUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerFun.jpg",
+            streamUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
+            downloadableUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
+            durationSeconds = 60,
+            viewsCount = 63100,
+            likesCount = 5430,
+            commentsCount = 1,
+            category = "Design",
+            publishedLabel = "Open Original",
+            shortForm = true,
+            downloadAllowed = true,
+            tags = listOf("motion", "short")
+        ),
+        FeedVideo(
+            id = "kinetiq_orig_bbb",
+            source = VideoSource.PLATFORM,
+            title = "Big Buck Bunny — Open Animated Feature",
+            description = "Creative Commons Attribution 3.0 open-source animated short by the Blender Foundation. Full playback with speed controls, PiP, resume position, and offline download.",
+            creatorId = "creator_blender_open",
+            creatorName = "Blender Open Movie",
+            thumbnailUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/BigBuckBunny.jpg",
+            streamUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+            downloadableUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+            durationSeconds = 596,
+            viewsCount = 2_410_000,
+            likesCount = 184_000,
+            commentsCount = 6,
+            category = "Film",
+            publishedLabel = "Creative Commons",
+            shortForm = false,
+            downloadAllowed = true,
+            tags = listOf("animation", "blender", "open-movie")
+        ),
+        FeedVideo(
+            id = "kinetiq_orig_sintel",
+            source = VideoSource.PLATFORM,
+            title = "Sintel — Fantasy Short Film (Open Movie)",
+            description = "Directed by Colin Levy, produced by the Blender Foundation under CC-BY. Streamed natively through Android Media3.",
+            creatorId = "creator_blender_open",
+            creatorName = "Blender Open Movie",
+            thumbnailUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/Sintel.jpg",
+            streamUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4",
+            downloadableUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4",
+            durationSeconds = 888,
+            viewsCount = 1_845_000,
+            likesCount = 142_300,
+            commentsCount = 5,
+            category = "Film",
+            publishedLabel = "Creative Commons",
+            shortForm = false,
+            downloadAllowed = true,
+            tags = listOf("film", "fantasy", "hd")
+        ),
+        FeedVideo(
+            id = "kinetiq_orig_tears",
+            source = VideoSource.PLATFORM,
+            title = "Tears of Steel — Sci-Fi VFX Breakdown",
+            description = "Open-source live-action and VFX short film by Blender Institute. Ideal for testing resolution switching, seeking, and audio controls.",
+            creatorId = "creator_motion_lab",
+            creatorName = "Motion Lab",
+            thumbnailUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/TearsOfSteel.jpg",
+            streamUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4",
+            downloadableUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4",
+            durationSeconds = 734,
+            viewsCount = 1_120_000,
+            likesCount = 91_400,
+            commentsCount = 3,
+            category = "Sci-Fi",
+            publishedLabel = "Creative Commons",
+            shortForm = false,
+            downloadAllowed = true,
+            tags = listOf("scifi", "vfx", "film")
+        ),
+        FeedVideo(
+            id = "kinetiq_orig_elephants",
+            source = VideoSource.PLATFORM,
+            title = "Elephants Dream — Surrealist Digital Art",
+            description = "The world's first open movie created with open-source tools. Watch online or save to your Kinetiq offline library.",
+            creatorId = "creator_kinetiq_originals",
+            creatorName = "Kinetiq Originals",
+            thumbnailUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ElephantsDream.jpg",
+            streamUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+            downloadableUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+            durationSeconds = 653,
+            viewsCount = 740_000,
+            likesCount = 52_000,
+            commentsCount = 2,
+            category = "Design",
+            publishedLabel = "Creative Commons",
+            shortForm = false,
+            downloadAllowed = true,
+            tags = listOf("art", "3d", "blender")
+        ),
+        FeedVideo(
+            id = "kinetiq_orig_joyrides",
+            source = VideoSource.PLATFORM,
+            title = "For Bigger Joyrides — Audio & Frame Pacing",
+            description = "Compact clip showcasing smooth gesture brightness/volume overlay and autoplay transitions.",
+            creatorId = "creator_automotive_pulse",
+            creatorName = "Auto Pulse",
+            thumbnailUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerJoyrides.jpg",
+            streamUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",
+            downloadableUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",
+            durationSeconds = 15,
+            viewsCount = 51200,
+            likesCount = 3980,
+            commentsCount = 0,
+            category = "Tech",
+            publishedLabel = "Open Original",
+            shortForm = true,
+            downloadAllowed = true,
+            tags = listOf("auto", "short")
+        )
+    )
+
+    val categories: List<String> = listOf(
+        "All", "Tech", "Film", "Design", "Music", "Gaming", "Travel", "Sci-Fi", "Education", "Sports"
+    )
+
+    val trendingSearches: List<String> = listOf(
+        "4K cinematography",
+        "Android Jetpack Compose",
+        "Lo-fi chill beats",
+        "Space documentary",
+        "Indie game trailers",
+        "Blender open movies"
+    )
+}

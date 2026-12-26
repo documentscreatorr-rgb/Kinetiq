@@ -1,0 +1,6 @@
+{
+  "name": "Kinetiq",
+  "description": "Original video streaming platform with official YouTube Data API v3 integration, vertical Shorts, Creator Studio, offline downloads, playlists, and Firebase-backed accounts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
