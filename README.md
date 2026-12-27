@@ -18,6 +18,7 @@ Go to **Settings → Secrets and variables → Actions → New repository secret
 
 | Secret | Required? | Purpose |
 | --- | --- | --- |
+| `GOOGLE_SERVICES_JSON_BASE64` | Required for Firebase Auth / Firestore if `app/google-services.json` is omitted from GitHub | Base64-encoded `app/google-services.json` so Google Sign-In and Firestore work in CI-built APKs. |
 | `YOUTUBE_API_KEY` | Optional to build; required for live YouTube content | Injected into `.env` and `BuildConfig.YOUTUBE_API_KEY` via the Secrets Gradle Plugin. |
 | `DEBUG_KEYSTORE_BASE64` | Optional | Overrides `debug.keystore.base64` if you rotate or remove the checked-in debug keystore. |
 | `RELEASE_KEYSTORE_BASE64` | Required for `release` builds | Base64-encoded upload keystore (`.jks`, alias `upload`). |
