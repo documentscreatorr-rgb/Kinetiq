@@ -68,25 +68,64 @@ jobs:
           GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
         run: |
           if [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
-            echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > app/google-services.json
-            echo "Restored app/google-services.json from GitHub Secrets."
+            python3 - <<'PY'
+          import base64, json, os, re, sys
+
+          raw = os.environ.get("GOOGLE_SERVICES_JSON_BASE64", "").strip()
+          if not raw:
+              sys.exit(0)
+
+          text = None
+          if raw.startswith("{"):
+              text = raw
+          else:
+              compact = re.sub(r"\s+", "", raw)
+              padded = compact + "=" * (-len(compact) % 4)
+              for decoder in (base64.b64decode, base64.urlsafe_b64decode):
+                  try:
+                      candidate = decoder(padded).decode("utf-8")
+                      if candidate.lstrip().startswith("{"):
+                          text = candidate
+                          break
+                  except Exception:
+                      pass
+
+          if text is None:
+              print("::warning::GOOGLE_SERVICES_JSON_BASE64 could not be decoded as Base64 or raw JSON. Continuing build without app/google-services.json (you can still add it inside the app).")
+              sys.exit(0)
+
+          try:
+              data = json.loads(text)
+              if not isinstance(data, dict) or "project_info" not in data or "client" not in data:
+                  raise ValueError("Missing project_info or client")
+          except Exception as exc:
+              print(f"::warning::GOOGLE_SERVICES_JSON_BASE64 is not a valid google-services.json ({exc}). Continuing build without it.")
+              sys.exit(0)
+
+          with open("app/google-services.json", "w", encoding="utf-8") as fh:
+              json.dump(data, fh, indent=2)
+          print("Restored app/google-services.json from GitHub Secrets.")
+          PY
           elif [ -f app/google-services.json ]; then
             echo "Using existing app/google-services.json."
           else
-            echo "::warning::app/google-services.json is absent. APK will compile, but add GOOGLE_SERVICES_JSON_BASE64 in GitHub Secrets for Google Sign-In and Firestore."
+            echo "::warning::app/google-services.json is absent. APK will compile in Local Mode; add GOOGLE_SERVICES_JSON_BASE64 in GitHub Secrets or enter it inside the app."
           fi
 
       - name: Restore debug keystore
         env:
           DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
         run: |
-          if [ -n "$DEBUG_KEYSTORE_BASE64" ]; then
-            echo "$DEBUG_KEYSTORE_BASE64" | base64 --decode > debug.keystore
+          if [ -n "$DEBUG_KEYSTORE_BASE64" ] && printf '%s' "$DEBUG_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > debug.keystore 2>/dev/null; then
             echo "Restored debug.keystore from GitHub Secrets."
-          elif [ -f debug.keystore.base64 ]; then
-            tr -d '\r\n ' < debug.keystore.base64 | base64 --decode > debug.keystore
-            echo "Restored debug.keystore from debug.keystore.base64."
+          elif [ -f debug.keystore.base64 ] && tr -d '\r\n ' < debug.keystore.base64 | base64 --decode > debug.keystore 2>/dev/null; then
+            if [ -n "$DEBUG_KEYSTORE_BASE64" ]; then
+              echo "::warning::DEBUG_KEYSTORE_BASE64 was invalid; fell back to debug.keystore.base64."
+            else
+              echo "Restored debug.keystore from debug.keystore.base64."
+            fi
           else
+            rm -f debug.keystore
             keytool -genkeypair -v \
               -keystore debug.keystore \
               -storepass android \
@@ -137,7 +176,10 @@ jobs:
             echo "::error::Missing release signing secrets. Configure RELEASE_KEYSTORE_BASE64, STORE_PASSWORD, and KEY_PASSWORD in GitHub repository secrets."
             exit 1
           fi
-          echo "$RELEASE_KEYSTORE_BASE64" | base64 --decode > my-upload-key.jks
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > my-upload-key.jks || {
+            echo "::error::RELEASE_KEYSTORE_BASE64 is not valid Base64."
+            exit 1
+          }
 
       - name: Build Release APK
         if: github.event.inputs.build_type == 'release'
