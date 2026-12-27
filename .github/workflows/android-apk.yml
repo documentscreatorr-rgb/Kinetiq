@@ -36,6 +36,15 @@ jobs:
         with:
           packages: platform-tools
 
+      - name: Install Android 37 SDK components
+        run: |
+          SDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          SDKMANAGER="$(command -v sdkmanager || find "$SDK_DIR" -name sdkmanager -type f | head -n 1)"
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
+            "$SDKMANAGER" "platforms;android-37.0" "build-tools;37.0.0" || true
+          fi
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
@@ -79,7 +88,21 @@ jobs:
 
       - name: Build Debug APK
         if: github.event.inputs.build_type != 'release'
-        run: ./gradlew :app:assembleDebug --stacktrace
+        env:
+          GRADLE_OPTS: "-Xmx3g -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8"
+        run: |
+          set -o pipefail
+          ./gradlew :app:assembleDebug \
+            --no-daemon \
+            --no-configuration-cache \
+            --max-workers=2 \
+            -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8" \
+            -Dkotlin.compiler.execution.strategy=daemon \
+            --console=plain 2>&1 | tee gradle-build.log || {
+              echo "=== GRADLE FAILURE SUMMARY ==="
+              grep -n -C 4 -E "FAILURE:|What went wrong:|Caused by:|Execution failed|ERROR:|e: file:" gradle-build.log | tail -n 80 || tail -n 80 gradle-build.log
+              exit 1
+            }
 
       - name: Upload Debug APK
         if: github.event.inputs.build_type != 'release'
@@ -109,7 +132,20 @@ jobs:
           KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew :app:assembleRelease --stacktrace
+          GRADLE_OPTS: "-Xmx3g -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8"
+        run: |
+          set -o pipefail
+          ./gradlew :app:assembleRelease \
+            --no-daemon \
+            --no-configuration-cache \
+            --max-workers=2 \
+            -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8" \
+            -Dkotlin.compiler.execution.strategy=daemon \
+            --console=plain 2>&1 | tee gradle-build.log || {
+              echo "=== GRADLE FAILURE SUMMARY ==="
+              grep -n -C 4 -E "FAILURE:|What went wrong:|Caused by:|Execution failed|ERROR:|e: file:" gradle-build.log | tail -n 80 || tail -n 80 gradle-build.log
+              exit 1
+            }
 
       - name: Upload Release APK
         if: github.event.inputs.build_type == 'release'
@@ -119,3 +155,12 @@ jobs:
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Upload Gradle build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gradle-build-log
+          path: gradle-build.log
+          if-no-files-found: ignore
+          retention-days: 7
