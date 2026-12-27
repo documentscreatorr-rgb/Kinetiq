@@ -42,6 +42,7 @@ import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -83,6 +84,7 @@ import com.example.ui.screens.CreatorStudioScreen
 import com.example.ui.screens.ExploreSearchScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.LibraryScreen
+import com.example.ui.screens.LocalModeKinetiqShell
 import com.example.ui.screens.NotificationsBottomSheet
 import com.example.ui.screens.PremiumScreen
 import com.example.ui.screens.ProfileSettingsSheet
@@ -146,49 +148,36 @@ private fun KinetiqRoot(
         FirebaseApp.getApps(context).isNotEmpty() ||
             runCatching { FirebaseApp.initializeApp(context) != null }.getOrDefault(false)
     }
-    if (!firebaseReady) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(24.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Text(
-                    text = "Firebase Configuration Missing",
-                    style = MaterialTheme.typography.headlineSmall
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = "This APK was built without app/google-services.json. Add GOOGLE_SERVICES_JSON_BASE64 in GitHub Secrets and rebuild to enable Google Sign-In and Firestore.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-        return
-    }
-
-    var currentUser by remember { mutableStateOf(Firebase.auth.currentUser) }
-    DisposableEffect(Unit) {
-        val listener = FirebaseAuth.AuthStateListener { auth -> currentUser = auth.currentUser }
-        Firebase.auth.addAuthStateListener(listener)
-        onDispose { Firebase.auth.removeAuthStateListener(listener) }
-    }
-
-    if (currentUser == null) {
-        AuthScreen(onAuthSuccess = { currentUser = Firebase.auth.currentUser })
-    } else {
-        val uid = currentUser!!.uid
-        key(uid) {
-            AuthenticatedKinetiqShell(
-                currentUserId = uid,
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.background
+    ) {
+        if (!firebaseReady) {
+            LocalModeKinetiqShell(
                 preferencesManager = preferencesManager,
                 onEnterPip = onEnterPip
             )
+            return@Surface
+        }
+
+        var currentUser by remember { mutableStateOf(Firebase.auth.currentUser) }
+        DisposableEffect(Unit) {
+            val listener = FirebaseAuth.AuthStateListener { auth -> currentUser = auth.currentUser }
+            Firebase.auth.addAuthStateListener(listener)
+            onDispose { Firebase.auth.removeAuthStateListener(listener) }
+        }
+
+        if (currentUser == null) {
+            AuthScreen(onAuthSuccess = { currentUser = Firebase.auth.currentUser })
+        } else {
+            val uid = currentUser!!.uid
+            key(uid) {
+                AuthenticatedKinetiqShell(
+                    currentUserId = uid,
+                    preferencesManager = preferencesManager,
+                    onEnterPip = onEnterPip
+                )
+            }
         }
     }
 }
