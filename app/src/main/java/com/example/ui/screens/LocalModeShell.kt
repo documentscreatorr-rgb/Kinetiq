@@ -99,7 +99,8 @@ private enum class LocalTab(
 @Composable
 fun LocalModeKinetiqShell(
     preferencesManager: PreferencesManager,
-    onEnterPip: () -> Unit
+    onEnterPip: () -> Unit,
+    onConfigUpdated: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -121,6 +122,7 @@ fun LocalModeKinetiqShell(
     var showFirebaseBanner by remember { mutableStateOf(true) }
     var showFirebaseDialog by remember { mutableStateOf(false) }
     var showThemeDialog by remember { mutableStateOf(false) }
+    var showAppConfig by remember { mutableStateOf(false) }
 
     var homeYouTube by remember { mutableStateOf(HomeYouTubeState()) }
     var searchState by remember { mutableStateOf(SearchUiState()) }
@@ -308,9 +310,9 @@ fun LocalModeKinetiqShell(
                             userAvatarUrl = "",
                             userInitial = "G",
                             onSearchClick = { currentTab = LocalTab.EXPLORE },
-                            onNotificationsClick = { showFirebaseDialog = true },
+                            onNotificationsClick = { showAppConfig = true },
                             onProfileClick = { showThemeDialog = true },
-                            onStudioClick = { showFirebaseDialog = true }
+                            onStudioClick = { showAppConfig = true }
                         )
 
                         if (showFirebaseBanner) {
@@ -320,7 +322,7 @@ fun LocalModeKinetiqShell(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(horizontal = 16.dp, vertical = 4.dp)
-                                    .clickable { showFirebaseDialog = true }
+                                    .clickable { showAppConfig = true }
                                     .testTag("local_mode_banner")
                             ) {
                                 Row(
@@ -338,13 +340,13 @@ fun LocalModeKinetiqShell(
                                     Spacer(Modifier.width(10.dp))
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = "Local Mode — Cloud sync disabled",
+                                            text = "Local Mode — Tap to add keys",
                                             style = MaterialTheme.typography.labelLarge,
                                             fontWeight = FontWeight.SemiBold,
                                             color = MaterialTheme.colorScheme.onSecondaryContainer
                                         )
                                         Text(
-                                            text = "Tap to enable Google Sign-In & Firestore",
+                                            text = "Enter YouTube API key or Firebase config on device",
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f)
                                         )
@@ -488,7 +490,13 @@ fun LocalModeKinetiqShell(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showFirebaseDialog = false }) { Text("Got it") }
+                TextButton(onClick = {
+                    showFirebaseDialog = false
+                    showAppConfig = true
+                }) { Text("Add Keys") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showFirebaseDialog = false }) { Text("Later") }
             }
         )
     }
@@ -496,37 +504,65 @@ fun LocalModeKinetiqShell(
     if (showThemeDialog) {
         AlertDialog(
             onDismissRequest = { showThemeDialog = false },
-            title = { Text("Appearance") },
+            title = { Text("Settings") },
             text = {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("SYSTEM", "LIGHT", "DARK").forEach { mode ->
-                        val selected = themeMode == mode
-                        Surface(
-                            color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
-                            shape = RoundedCornerShape(10.dp),
-                            modifier = Modifier
-                                .weight(1f)
-                                .clickable {
-                                    scope.launch { preferencesManager.setThemeMode(mode) }
-                                    showThemeDialog = false
-                                }
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(vertical = 12.dp, horizontal = 8.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("Appearance", style = MaterialTheme.typography.labelLarge)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf("SYSTEM", "LIGHT", "DARK").forEach { mode ->
+                            val selected = themeMode == mode
+                            Surface(
+                                color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clickable {
+                                        scope.launch { preferencesManager.setThemeMode(mode) }
+                                        showThemeDialog = false
+                                    }
                             ) {
-                                Icon(
-                                    imageVector = if (mode == "LIGHT") Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
-                                    contentDescription = null,
-                                    tint = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
-                                )
-                                Spacer(Modifier.height(4.dp))
-                                Text(
-                                    text = mode.lowercase().replaceFirstChar { it.uppercase() },
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
-                                )
+                                Column(
+                                    modifier = Modifier.padding(vertical = 12.dp, horizontal = 8.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
+                                    Icon(
+                                        imageVector = if (mode == "LIGHT") Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
+                                        contentDescription = null,
+                                        tint = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Spacer(Modifier.height(4.dp))
+                                    Text(
+                                        text = mode.lowercase().replaceFirstChar { it.uppercase() },
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
+                                    )
+                                }
                             }
+                        }
+                    }
+                    Surface(
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                showThemeDialog = false
+                                showAppConfig = true
+                            }
+                            .testTag("local_open_keys_button")
+                    ) {
+                        Column(modifier = Modifier.padding(12.dp)) {
+                            Text(
+                                text = "API & Firebase Keys",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer
+                            )
+                            Text(
+                                text = "Configure YOUTUBE_API_KEY & google-services.json",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f)
+                            )
                         }
                     }
                 }
@@ -534,6 +570,20 @@ fun LocalModeKinetiqShell(
             confirmButton = {
                 TextButton(onClick = { showThemeDialog = false }) { Text("Close") }
             }
+        )
+    }
+
+    if (showAppConfig) {
+        AppConfigSheet(
+            onSaved = { firebaseInitialized, msg ->
+                showAppConfig = false
+                showMessage(msg)
+                loadYouTubeTrending(reset = true)
+                if (firebaseInitialized) {
+                    onConfigUpdated()
+                }
+            },
+            onDismiss = { showAppConfig = false }
         )
     }
 }

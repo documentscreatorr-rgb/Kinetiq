@@ -2,6 +2,7 @@ package com.example.data.remote
 
 import android.util.Log
 import com.example.BuildConfig
+import com.example.data.local.RuntimeConfigManager
 import com.example.data.model.DurationFilter
 import com.example.data.model.FeedVideo
 import com.example.data.model.SearchSort
@@ -51,7 +52,7 @@ data class YouTubeCategory(
 
 class YouTubeRepository {
     private val apiKey: String
-        get() = BuildConfig.YOUTUBE_API_KEY
+        get() = RuntimeConfigManager.currentYouTubeApiKey().ifBlank { BuildConfig.YOUTUBE_API_KEY }
 
     val isConfigured: Boolean
         get() = apiKey.isNotBlank() &&

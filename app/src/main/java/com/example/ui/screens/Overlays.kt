@@ -131,6 +131,7 @@ fun ProfileSettingsSheet(
     onSave: (displayName: String, handle: String, bio: String, themeMode: String, autoplay: Boolean, quality: String) -> Unit,
     onQuickThemeChange: (String) -> Unit,
     onUnblock: (String) -> Unit,
+    onOpenKeysConfig: () -> Unit = {},
     onSignOut: () -> Unit,
     onDeleteAccount: () -> Unit,
     onDismiss: () -> Unit
@@ -208,6 +209,16 @@ fun ProfileSettingsSheet(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text("Save Changes")
+                }
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(
+                    onClick = {
+                        onDismiss()
+                        onOpenKeysConfig()
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("API & Firebase Keys")
                 }
             }
             if (blockedUsers.isNotEmpty()) {

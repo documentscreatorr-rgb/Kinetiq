@@ -71,6 +71,7 @@ import com.example.billing.BillingManager
 import com.example.data.firebase.KinetiqRepository
 import com.example.data.local.KinetiqDownloadEngine
 import com.example.data.local.PreferencesManager
+import com.example.data.local.RuntimeConfigManager
 import com.example.data.model.FeedVideo
 import com.example.data.model.ReactionType
 import com.example.data.model.UiState
@@ -79,6 +80,7 @@ import com.example.data.remote.YouTubeRepository
 import com.example.ui.components.KinetiqTopBar
 import com.example.ui.components.MiniPlayerBar
 import com.example.ui.components.PlaylistPickerDialog
+import com.example.ui.screens.AppConfigSheet
 import com.example.ui.screens.AuthScreen
 import com.example.ui.screens.CreatorStudioScreen
 import com.example.ui.screens.ExploreSearchScreen
@@ -98,6 +100,7 @@ import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.launch
 
 private enum class MainTab(
     val label: String,
@@ -115,6 +118,7 @@ private enum class MainTab(
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        RuntimeConfigManager.getInstance(applicationContext)
         enableEdgeToEdge()
         setContent {
             val prefs = remember { PreferencesManager(applicationContext) }
@@ -144,10 +148,9 @@ private fun KinetiqRoot(
     onEnterPip: () -> Unit
 ) {
     val context = LocalContext.current
-    val firebaseReady = remember(context) {
-        FirebaseApp.getApps(context).isNotEmpty() ||
-            runCatching { FirebaseApp.initializeApp(context) != null }.getOrDefault(false)
-    }
+    val configManager = remember(context) { RuntimeConfigManager.getInstance(context) }
+    var firebaseReady by remember(context) { mutableStateOf(configManager.ensureFirebaseInitialized()) }
+
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
@@ -155,7 +158,10 @@ private fun KinetiqRoot(
         if (!firebaseReady) {
             LocalModeKinetiqShell(
                 preferencesManager = preferencesManager,
-                onEnterPip = onEnterPip
+                onEnterPip = onEnterPip,
+                onConfigUpdated = {
+                    firebaseReady = configManager.ensureFirebaseInitialized()
+                }
             )
             return@Surface
         }
@@ -263,6 +269,7 @@ private fun AuthenticatedKinetiqShell(
     var showPremium by remember { mutableStateOf(false) }
     var showNotifications by remember { mutableStateOf(false) }
     var showProfileSettings by remember { mutableStateOf(false) }
+    var showAppConfig by remember { mutableStateOf(false) }
     var playlistPickerTarget by remember { mutableStateOf<FeedVideo?>(null) }
 
     val snackbarHostState = remember { SnackbarHostState() }
@@ -546,6 +553,7 @@ private fun AuthenticatedKinetiqShell(
             onSave = vm::updateSettings,
             onQuickThemeChange = vm::setThemeModeQuick,
             onUnblock = vm::unblockUser,
+            onOpenKeysConfig = { showAppConfig = true },
             onSignOut = {
                 showProfileSettings = false
                 signOutUser(credentialManager, scope)
@@ -557,6 +565,17 @@ private fun AuthenticatedKinetiqShell(
                 }
             },
             onDismiss = { showProfileSettings = false }
+        )
+    }
+
+    if (showAppConfig) {
+        AppConfigSheet(
+            onSaved = { _, msg ->
+                showAppConfig = false
+                vm.refreshHome()
+                scope.launch { snackbarHostState.showSnackbar(msg) }
+            },
+            onDismiss = { showAppConfig = false }
         )
     }
 
